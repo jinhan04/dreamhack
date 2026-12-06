@@ -4,7 +4,7 @@ set -e
 # 1. 리눅스 기본 도구
 sudo apt-get update
 sudo apt-get install -y gdb netcat-openbsd file binutils patchelf \
-    ltrace strace unzip gcc-multilib
+    ltrace strace unzip gcc-multilib socat
 
 # 2. 파이썬 해킹 도구
 pip install pwntools pycryptodome requests ROPgadget
