@@ -51,7 +51,7 @@ def flag():
             if not filter_cmd(cmd):
                 try:
                     output = subprocess.check_output(['/bin/sh', '-c', cmd], timeout=5)
-                    return render_template('flag.html', txt=output.decode('utf-8'))
+                    return render_template('flag.html', txt=output.decode('utf-8')) # 여기
                 except subprocess.TimeoutExpired:
                     return render_template('flag.html', txt=f'Timeout! Your key: {KEY}')
                 except subprocess.CalledProcessError:
