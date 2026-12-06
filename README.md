@@ -153,4 +153,5 @@ print(r.text)
 
 | 번호 | 분야 | 상태 | 핵심 |
 |---|---|---|---|
-| 1151 | web | 진행 중 | |
+| 1151 | web | 진행 중 | 명령어 실행 기능 + 필터링 우회 문제 |
+| 2325 | web | ✅ 완료 (2026-12-06) | 헤더 조작(`X-User: admin`, `Referer: /share`) / dict 넣은 순서 때문에 `/api/docs` 첫 번째에 플래그 문서 번호 노출 / 실수: `/api/doc` 오타 → JSONDecodeError |
