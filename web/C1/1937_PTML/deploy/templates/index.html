@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<!--
+  📍 흐름 번호 읽는 법은 app.py 맨 위 설명과 같아요.
+  이 파일은 두 번 쓰여요.
+    (1) 내 브라우저: [①] 업로드 버튼을 누를 때
+    (2) 봇 크롬:     [④-3]~[④-5] 페이지를 열 때 → 아래 py-script가 main.py를 실행
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antigravity</title>
+    <!-- [④-3] 봇 크롬이 페이지를 읽기 시작. 먼저 PyScript(브라우저 안에서 파이썬을 돌리는 도구)를 불러옴 -->
+    <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css">
+    <script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
+    <!-- [흐름 밖] 아래 style은 화면 꾸미기(크기, 테두리)라서 공격 흐름과 관계없음 -->
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+        }
+        #container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        #upload-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 80vw;
+            margin: 20px 0;
+        }
+        #svg-container {
+            width: 80vw;
+            height: 80vh;
+            border: 1px solid #ccc;
+            position: relative;
+            overflow: hidden;
+        }
+        #original-svg-container {
+            width: 200px;
+            height: 200px;
+            border: 1px solid #ccc;
+            background: white;
+            margin-left: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        object, svg {
+            width: 100%;
+            height: 100%;
+        }
+        #original-svg-content {
+            max-width: 100%;
+            max-height: 100%;
+        }
+    </style>
+</head>
+<body>
+    <!-- [④-4] 빈 상자들이 만들어짐. 아직 SVG는 없음 -->
+    <div id="container">
+        <h1>Randomly Moving SVG Paths</h1>
+        <div id="upload-section">
+            <!-- [①-1] ★ 시작점: 내가 파일을 고르고 "Upload SVG" 버튼을 누름 → 아래 script의 uploadAndReload [①-2] -->
+            <form id="upload-form" method="post" enctype="multipart/form-data" action="/upload">
+                <input type="file" id="file-input" name="file" />
+                <input type="button" value="Upload SVG" onclick="uploadAndReload(event)"/>
+            </form>
+            <!-- 작은 미리보기 상자: main.py [⑦-2]에서 SVG "원본 글자"가 innerHTML로 들어가는 곳 (🎯 약점 위치) -->
+            <div id="original-svg-container">
+                <div id="original-svg-content"></div>
+            </div>
+        </div>
+        <!-- 큰 상자: main.py [⑦-4]에서 검사 통과한 SVG 요소가 붙는 곳 → 여기 svg가 생기면 app.py [⑧-1] 기다림 끝 -->
+        <div id="svg-container"></div>
+    </div>
+    <!-- [④-5] static/main.py를 불러와 브라우저 안에서 실행 → 다음: main.py [⑤-0] -->
+    <py-script src="{{ url_for('static', filename='main.py') }}"></py-script>
+    <script>
+        async function uploadAndReload(event) {
+            // [①-2] 폼에 고른 파일을 FormData(보낼 상자)에 담음
+            const form = document.getElementById('upload-form');
+            const formData = new FormData(form);
+            // [①-3] /upload로 파일 전송 → 다음: app.py upload_file [②-1]
+            //        (서버는 봇이 다 끝날 때까지 응답을 안 줌. 그래서 여기서 [⑧-3]까지 기다림)
+            const response = await fetch('/upload', {
+                method: 'POST',
+                body: formData
+            });
+            // [⑧-4] 서버 응답이 오면 내 브라우저도 페이지를 이동 (봇 공격은 이미 끝난 뒤)
+            if (response.ok) {
+                const filename = document.getElementById('file-input').files[0].name;
+                // [⑧-5] 참고: 여기 주소엔 랜덤ID가 빠진 원래 파일 이름이 들어가요.
+                //        그래서 내 화면에선 파일을 못 찾을 수 있어요. 봇 흐름과는 관계없어요.
+                window.location.href = `/?file=uploads/${filename}`;
+            } else {
+                console.error('File upload failed');
+            }
+        }
+    </script>
+</body>
+</html>
