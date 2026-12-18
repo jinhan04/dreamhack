@@ -1,0 +1,134 @@
+<!-- [화면] 드림핵 CouchDB 문제의 로그인 페이지 (views/index.ejs) -->
+<html>
+    <head>
+        <!-- 디자인용 CSS(bulma)를 불러옴. 문제 풀이와는 상관없음 -->
+        <link rel="stylesheet" href="/css/bulma.min.css" />
+    </head>
+    <body>
+        <div class="container card">
+            <div class="card-content">
+                <h1 class="title">Login</h1>
+                <!-- [1] 로그인 폼. method가 없지만 아래 자바스크립트가 대신 보내 줌 -->
+                <form id="form">
+                <div class="field">
+                    <label class="label">uid</label>
+                    <!-- [1-1] 아이디 입력칸. name="uid" → 서버의 req.body.uid 가 됨 -->
+                    <input class="input" type="text" placeholder="uid" name="uid" required>
+                </div>
+
+                <div class="field">
+                    <label class="label">upw</label>
+                    <!-- [1-2] 비번 입력칸. name="upw" → 서버의 req.body.upw 가 됨 -->
+                    <!--        required 라서 화면에선 빈칸으로 못 보냄. 하지만 이건 브라우저만의 검사! -->
+                    <!--        파이썬으로 직접 보내면 upw를 아예 안 보낼 수도 있음 🤔 -->
+                    <input class="input" type="password" placeholder="upw" name="upw" required>
+                </div>
+
+                <div class="field is-grouped">
+                    <div class="control">
+                    <!-- 로그인 버튼 → 아래 [3]의 submit 이벤트가 실행됨 -->
+                    <input class="button is-success" type="submit" value="Login"/>
+                    </div>
+                    <div class="control">
+                    <!-- 입력칸 비우기 버튼 -->
+                    <input class="button" type="reset" value="Cancel"/>
+                    </div>
+                </div>
+                </form>
+            </div>
+        </div>
+        <!-- [4] 결과를 보여 주는 팝업창(모달). 처음엔 숨겨져 있음 -->
+        <div id="modal-div" class="modal">
+            <div class="modal-background"></div>
+            <div class="modal-content">
+              <div class="box">
+                <!-- 서버가 돌려준 글자(FLAG / fail / error)가 여기에 들어감 -->
+                <p id="modal-text"></p>
+              </div>
+            </div>
+            <button class="modal-close is-large" aria-label="close"></button>
+        </div>
+        <!-- jQuery 라이브러리 불러오기 ($ 로 시작하는 코드를 쓰게 해 줌) -->
+        <script src="/js/jquery-3.6.0.min.js"></script>
+        <script>
+            // [2] 폼 입력값을 { uid: "...", upw: "..." } 모양의 객체로 바꿔 주는 함수
+            $.fn.serializeObject = function () {
+                'use strict';
+                var result = {};   // 결과를 담을 빈 객체
+                var extend = function (i, element) {
+                    var node = result[element.name];   // 같은 이름이 이미 들어 있는지 확인
+                    if ('undefined' !== typeof node && node !== null) {
+                    // 같은 이름이 또 나오면 배열로 만들어서 값들을 모음
+                    if ($.isArray(node)) {
+                        node.push(element.value);
+                    } else {
+                        result[element.name] = [node, element.value];
+                    }
+                    } else {
+                    // 처음 나온 이름이면 그냥 저장 (예: result.uid = "입력값")
+                    result[element.name] = element.value;
+                    }
+                };
+
+                // 폼의 모든 입력칸을 하나씩 extend 에 넣어서 객체를 완성
+                $.each(this.serializeArray(), extend);
+                return result;
+            };
+            // [3] 로그인 버튼을 누르면 실행
+            $("#form").submit(function( event ) {
+                event.preventDefault();   // 페이지가 새로고침되는 기본 동작을 막음
+                $("#form").serializeObject()   // (결과를 안 쓰는 줄. 의미 없음)
+                // [3-1] 서버로 요청 보내기
+                $.ajax({
+                    type:"POST",                                            // ⭐ 방식: POST
+                    data: JSON.stringify($("#form").serializeObject()),     // ⭐ 본문: {"uid":"..","upw":".."} JSON 글자
+                    dataType:"json",                                        // 응답을 JSON으로 기대 (실제론 글자라 실패하지만 always로 받음)
+                    url: "/auth",                                           // ⭐ 주소: /auth
+                    contentType:"application/json",                         // ⭐ "본문은 JSON이에요"라고 알림
+                    // → 파이썬으로 똑같이 하려면: requests.post(TARGET + '/auth', json={...})
+                }).always(function(e){
+                    // [3-2] 성공이든 실패든 항상 실행: 서버 응답 글자를 팝업에 넣고 띄움
+                    const $target = document.getElementById('modal-div');
+                    document.getElementById('modal-text').innerText = e.responseText;
+                    openModal($target);
+                });
+            });
+            /* modal */
+            // Functions to open and close a modal
+            // [4-1] 팝업 열기: is-active 클래스를 붙이면 보임
+            function openModal($el) {
+                $el.classList.add('is-active');
+            }
+
+            // [4-2] 팝업 닫기: is-active 클래스를 떼면 숨겨짐
+            function closeModal($el) {
+                $el.classList.remove('is-active');
+            }
+
+            // [4-3] 열린 팝업을 전부 닫기
+            function closeAllModals() {
+                (document.querySelectorAll('.modal') || []).forEach(($modal) => {
+                closeModal($modal);
+                });
+            }
+
+            // Add a click event on various child elements to close the parent modal
+            // [4-4] 배경이나 X 버튼을 누르면 팝업 닫기
+            (document.querySelectorAll('.modal-background, .modal-close, .modal-card-head .delete, .modal-card-foot .button') || []).forEach(($close) => {
+                const $target = $close.closest('.modal');
+                $close.addEventListener('click', () => {
+                closeModal($target);
+                });
+            });
+
+            // Add a keyboard event to close all modals
+            // [4-5] ESC 키를 누르면 팝업 닫기
+            document.addEventListener('keydown', (event) => {
+                const e = event || window.event;
+                if (e.keyCode === 27) { // Escape key
+                closeAllModals();
+                }
+            });
+        </script>
+    </body>
+</html>

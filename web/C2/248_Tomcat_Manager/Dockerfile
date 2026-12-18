@@ -12,5 +12,7 @@ COPY flag /flag
 COPY ROOT.war /usr/local/tomcat/webapps/ROOT.war
 COPY tomcat-users.xml /usr/local/tomcat/conf/tomcat-users.xml
 
+# /usr/local/tomcat/webapps/ROOT/resources/working.png
+
 USER tomcat
 EXPOSE 8080
