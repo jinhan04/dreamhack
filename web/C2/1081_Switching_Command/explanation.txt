@@ -1,0 +1,42 @@
+"""
+// index.php
+- $_POST["username"]에 JSON 글자를 받아 json_decode로 풀고, data->username을 꺼냄
+- username === "admin" (엄격 비교) 이면 → "no hack"으로 막음
+- switch(username) 는 == (느슨 비교) 로 검사
+    case "admin" → SELECT * FROM users WHERE username = ? AND password = ?
+                   (서버가 진짜 비번으로 직접 확인) → 성공하면 auth = admin → test.php
+    default      → auth = guest → test.php
+- 첫 번째 빈틈: === 와 == 의 차이 → PHP Type Juggling
+  → "admin" 글자가 아닌 값으로 case "admin" 통과하기
+
+// test.php
+- admin 이면 : $_GET["cmd"] 명령 실행 (없으면 ls)
+    - \n 삭제
+    - preg_match로 flag, nc, netcat, bin, bash, rm, sh 단어 막음 (\b = 단어 경계)
+    - escapeshellcmd로 > | ; & $ ` * ? 같은 특수문자 무력화
+    - 결과를 $resulttt(t 3개)에 담는데 화면엔 $result를 찍음
+      → 명령은 실행되지만 결과가 안 보임 (Blind 명령 실행)
+- guest 이면 : "echo hi guest"만 고정 실행 (명령 못 넣음)
+- 그 외      : "Authentication first"
+
+// mysql_init (.sql)
+- users 테이블: idx, username, password
+- 계정은 admin 하나뿐, 비번은 REDACTED (guest는 DB에 없음)
+
+// docker-compose.yml
+environment:
+      MYSQL_DATABASE: dreamhack
+      MYSQL_USER: dreamhack
+      MYSQL_PASSWORD: dreamhack
+      MYSQL_ROOT_PASSWORD: S5tr0ng_Passw0rd1234!@#
+    volumes:
+      - ./deploy/mysql_init:/docker-entrypoint-initdb.d/
+- DB는 서버 안쪽에서만 쓰여서 큰 단서는 아닐 가능성이 큼
+
+// 풀이 순서
+1. Type Juggling으로 admin 세션 받기
+2. test.php?cmd= 로 명령 보내기 (필터 피하기)
+3. 결과가 안 보이니 웹에서 열 수 있는 곳에 결과를 남기기
+
+
+"""
